@@ -12,12 +12,13 @@ RUN go mod download
 COPY backend/ .
 RUN CGO_ENABLED=0 go build -tags=nomsgpack -o /pollwave .
 
-FROM alpine:3.23
+FROM redis:7-alpine
 RUN apk add --no-cache ca-certificates
 WORKDIR /app
 COPY --from=api /pollwave .
 COPY --from=ui /ui/dist ./dist
+COPY start.sh .
 USER 10001
 ENV GIN_MODE=release COOKIE_SECURE=true
 EXPOSE 8080
-CMD ["./pollwave"]
+ENTRYPOINT ["/bin/sh", "./start.sh"]

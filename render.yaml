@@ -3,7 +3,7 @@ services:
     name: pollwave
     runtime: docker
     plan: free
-    region: virginia
+    region: singapore
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
@@ -11,5 +11,5 @@ services:
         value: "true"
       - key: MONGO_URI
         sync: false
-      - key: REDIS_URL
-        sync: false
+      - key: LOCAL_REDIS
+        value: "true"

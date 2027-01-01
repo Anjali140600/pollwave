@@ -90,14 +90,14 @@ The build tag omits Gin's unused MessagePack codec. To run Go outside Compose, p
 
 ## Public deployment
 
-### Render with MongoDB Atlas and Redis Cloud
+### Render with MongoDB Atlas and a private Redis process
 
 [Deploy to Render](https://render.com/deploy?repo=https://github.com/Anjali140600/pollwave)
 
-The included Render Blueprint requests a single free Docker web service in Virginia. It serves both React and Go. Supply the following private values in Render when prompted. Never commit them.
+The Render Blueprint requests a single free Docker web service in Singapore. It serves React and Go. Supply only the private MongoDB connection string in Render. Never commit it.
 
 - `MONGO_URI` is the Atlas driver URI with a database user granted readWrite on pollwave. Allow the Render service's outbound IP ranges in Atlas. Keep the database password URL-encoded.
-- `REDIS_URL` is the authenticated Redis connection URI. Prefer `rediss://` with a TLS-enabled endpoint. Keep the password URL-encoded. The instance must support Pub/Sub and Lua.
+- The Blueprint sets `LOCAL_REDIS=true`. The startup script runs Redis 7 on loopback only, with a 48 MB memory limit and no disk persistence. Redis sessions and rate limits reset when Render sleeps or restarts. Polls, votes and accounts persist in Atlas. This deployment supports a single instance. For multiple replicas, unset LOCAL_REDIS and configure a shared TLS-enabled Redis via REDIS_URL. Compose already uses its own Redis service.
 
 Check the free plan before confirming. The web service may take about a minute to wake after 15 minutes without traffic. Open /api/health and test in two browsers after deployment. The local Compose volumes remain separate from the cloud databases.
 
